@@ -419,18 +419,7 @@ function initProjectNav() {
   const detailLeft = document.querySelector('.detail-left');
   if (!detailLeft) return;
 
-  const projects = [
-    { name: 'Gallery Beyond', slug: 'gallery-beyond' },
-    { name: 'Subscription Trap', slug: 'subscription-trap' },
-    { name: 'Henc', slug: 'henc' },
-    { name: 'Code: Escape', slug: 'code-escape' },
-    { name: 'SSENSE IA Redesign', slug: 'ssense' },
-    { name: 'Flare', slug: 'flare' },
-    { name: 'The Cursed Gallery', slug: 'the-cursed-gallery' },
-    { name: '2024 Portfolio Website Prototype', slug: '2024-portfolio' },
-    { name: 'The Swallow', slug: 'the-swallow' },
-    { name: 'Weaving Dreams', slug: 'weaving-dreams' },
-  ];
+  const projects = [{"name": "XR Women Library Catalogue", "slug": "xr-women-library"}, {"name": "Prove It, Picasso!", "slug": "prove-it-picasso"}, {"name": "Gallery Beyond", "slug": "gallery-beyond"}, {"name": "Subscription Trap", "slug": "subscription-trap"}, {"name": "Henc", "slug": "henc"}, {"name": "Code: Escape", "slug": "code-escape"}, {"name": "SSENSE Website Redesign", "slug": "ssense"}, {"name": "Flare", "slug": "flare"}, {"name": "The Cursed Gallery", "slug": "the-cursed-gallery"}, {"name": "2024 Portfolio Website Prototype", "slug": "2024-portfolio"}, {"name": "Weaving Dreams", "slug": "weaving-dreams"}];
 
   const pathParts = window.location.pathname.split('/');
   const currentSlug = pathParts[pathParts.length - 2];
