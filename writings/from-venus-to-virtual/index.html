@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en" style="background:#0a0a0a">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From Venus to Virtual: Art, Technology, and the AI Renaissance — Abigail Han</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://use.typekit.net/kbe6evn.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/style.css?v=38">
+  <script src="../../js/page-transition.js?v=10"></script>
+  <script defer src="../../js/custom-cursor.js?v=1"></script>
+  <script defer src="../../js/animated-nav.js?v=1"></script>
+
+  <!-- Page-turn reader: LeafThrough by Dmytro Barylo (MIT), https://github.com/dmtrbrl/leafthrough -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "leafthrough": "https://cdn.jsdelivr.net/npm/leafthrough@0.1.8/dist/index.js"
+      }
+    }
+  </script>
+
+  <style>
+    .back-link-wrap { position: sticky; top: 57px; z-index: 90; background: var(--bg); padding: 1rem 3rem; }
+    @media (max-width: 768px) { .back-link-wrap { padding: 1rem 1.25rem; } }
+    .back-link { display: inline-block; text-decoration: none; opacity: 0.6; }
+    .back-link:hover { opacity: 1; text-decoration: none; }
+
+    h3.oneliner { font-size: 1.2rem; font-weight: 400; color: #000; }
+
+    .zine-header { padding: 4rem 0 2rem; border-bottom: 1px solid var(--border); }
+
+    /* ---- Zine reader ---- */
+    /* The single layout's turning room reaches past the screen edge; clip it at the page width. */
+    .zine-reader { padding: 4rem var(--pad) 5rem; overflow-x: clip; }
+
+    /* The spread is two Letter pages (8.5 × 11 in): about 1.55 : 1. */
+    .zine-stage {
+      position: relative;
+      width: min(100%, 78rem);
+      /* Leaves room for the sticky nav, back link and controls on one screen. */
+      height: clamp(20rem, min(calc(100vh - 15rem), calc((100vw - 2 * var(--pad)) / 1.62)), 50rem);
+      margin: 0 auto;
+      container-type: size;
+    }
+    /* Hug the open spread, so focus and input match the pages. */
+    .zine-book {
+      position: absolute;
+      inset: 0;
+      width: min(100cqw, 100cqh * 2 / 1.2941);
+      height: min(100cqh, 100cqw * 1.2941 / 2);
+      margin: auto;
+      filter: drop-shadow(0 22px 22px rgba(10, 10, 10, 0.12));
+    }
+    .zine-book [data-leafthrough]:focus-visible {
+      outline: 1px solid var(--fg);
+      outline-offset: 12px;
+    }
+    /* Single layout keeps room round its one page for turning and rolling read pages:
+       a box 1.56 pages wide and 2.2555 page widths tall (2.4 × 1.2941 / 1.377), spine 0.34 pages in. */
+    .zine-book:has(> [data-layout="single"]:not([data-plain])) {
+      --page: min(100cqh / 1.2941, 82cqw);
+      inset: auto;
+      margin: 0;
+      left: calc(50cqw - 0.84 * var(--page));
+      top: calc(50cqh - 1.1278 * var(--page));
+      width: calc(1.56 * var(--page));
+      height: calc(2.2555 * var(--page));
+    }
+
+    .zine-status {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      margin: 0;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .zine-status[hidden] { display: none; }
+
+    .zine-controls {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      margin: 2.75rem auto 0;
+    }
+    .zine-btn,
+    .zine-counter {
+      min-height: 2.6rem;
+      margin: 0 -1px 0 0;
+      border: 1px solid var(--fg);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .zine-btn {
+      min-width: 7.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-weight: 600;
+      transition: background 180ms ease, color 180ms ease, opacity 180ms ease;
+    }
+    .zine-btn:hover:not(:disabled),
+    .zine-btn:focus-visible {
+      background: var(--fg);
+      color: #fff;
+      outline: none;
+    }
+    .zine-btn:disabled { opacity: 0.3; cursor: default; }
+    .zine-counter {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 9rem;
+      padding: 0.5rem 1rem;
+      color: var(--fg);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .zine-hint { margin: 1rem 0 0; text-align: center; }
+    @media (hover: none) { .zine-hint-keys { display: none; } }
+
+    /* Shown only when the 3D reader cannot load (no network for the CDN, scripts off). */
+    .zine-fallback {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+      gap: 1.5rem;
+      width: min(100%, 78rem);
+      margin: 0 auto;
+    }
+    .zine-fallback img { width: 100%; height: auto; border: 1px solid var(--border-light); }
+    .zine-reader.is-fallback .zine-stage,
+    .zine-reader.is-fallback .zine-controls,
+    .zine-reader.is-fallback .zine-hint { display: none; }
+
+    @media (max-width: 768px) {
+      .col-lg-8.offset-lg-2 { padding: 0 1.25rem; }
+    }
+    /* Mirrors LeafThrough's default spreadQuery: everything else reads one page at a time. */
+    @media not all and (min-width: 768px) and (orientation: landscape) {
+      .zine-reader { padding: 3rem 0 4rem; }
+      .zine-stage { width: 100%; height: min(125vw, 76vh); }
+      .zine-controls { padding: 0 1.25rem; }
+      .zine-btn { min-width: 0; flex: 1 1 0; }
+      .zine-counter { min-width: 7.5rem; }
+      .zine-hint { padding: 0 1.25rem; }
+      .zine-fallback { padding: 0 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NavBar -->
+  <nav class="site-nav">
+    <a href="../../index.html" class="nav-brand">Abigail Han</a>
+    <div class="nav-links">
+      <a href="../../index.html">Homepage</a>
+      <a href="../../gallery/index.html">Gallery</a>
+      <a href="../index.html">Writings</a>
+      <a href="../../resume/index.html">Resume</a>
+    </div>
+  </nav>
+
+  <!-- Back link -->
+  <div class="back-link-wrap">
+    <a href="../index.html" class="label back-link">
+      ← Writings
+    </a>
+  </div>
+
+  <main>
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-lg-8 offset-lg-2">
+          <header class="zine-header">
+            <p class="label" style="margin-bottom: 1rem;">
+              <span>April 11, 2025</span>
+              <span style="margin: 0 0.5rem;">·</span>
+              <span>Zine</span>
+            </p>
+            <h1 class="detail-title" style="margin-bottom: 1.5rem;">
+              From Venus to Virtual: Art, Technology, and the AI Renaissance
+            </h1>
+            <h3 class="oneliner"><em>A zine tracing how art and technology have been intertwined from the Venus of Willendorf to today’s AI art generators.</em></h3>
+          </header>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Zine ===== -->
+    <section class="zine-reader" id="zine-reader" aria-label="Zine reader">
+      <div class="zine-stage">
+        <div class="zine-book" id="zine-book"></div>
+        <p class="zine-status label" id="zine-status" role="status">Loading zine…</p>
+      </div>
+
+      <div class="zine-controls">
+        <button type="button" class="zine-btn" id="zine-prev" disabled>← Prev</button>
+        <p class="zine-counter" id="zine-counter" aria-hidden="true">01 / 16</p>
+        <button type="button" class="zine-btn" id="zine-next" disabled>Next →</button>
+      </div>
+      <p class="zine-hint label">Drag or click a page to turn it<span class="zine-hint-keys"> · ← → keys once the zine is focused</span></p>
+
+      <div class="zine-fallback" id="zine-fallback" hidden>
+        <img src="../../img/writings/from-venus-to-virtual/page-01.jpg" alt="Front cover: From Venus to Virtual: Art, Technology, and the AI Renaissance, with red line patterns on blue." loading="lazy" decoding="async" width="1201" height="1554">
+        <img src="../../img/writings/from-venus-to-virtual/page-02.jpg" alt="Table of contents, with six numbered sections in white on blue." loading="lazy" decoding="async" width="1201" height="1554">
+        <img src="../../img/writings/from-venus-to-virtual/page-03.jpg" alt="Introduction: AI Art Generator Now, with an AI-generated artwork." loading="lazy" decoding="async" width="1201" height="1554">
+        <img src="../../img/writings/from-venus-to-virtual/page-04.jpg" alt="History of Art &amp; Technology, a historical vignette, with photographs of the Venus of Willendorf and an illustration of Brunelleschi with a mirror." loading="lazy" decoding="async" width="1201" height="1554">
+        <img src="../../img/writings/from-venus-to-virtual/page-05.jpg" alt="Text page continuing the historical vignette, with an AI-generated image of a fragmented sculpture revealing a robot interior." loading="lazy" decoding="async" width="1201" height="1554">
+        <img src="../../img/writings/from-venus-to-virtual/page-06.jpg" alt="Definition of Art, a conceptual vignette, beside a red panel." loading="lazy" decoding="async" width="1201" height="1554">
+        <img src="../../img/writings/from-venus-to-virtual/page-07.jpg" alt="Text page on aura, beside a blue panel titled Aura." loading="lazy" decoding="async" width="1201" height="1554">
+        <img src="../../img/writings/from-venus-to-virtual/page-08.jpg" alt="Behind the AI Art Generator, a technical vignette, with the Portrait of Edmond de Belamy." loading="lazy" decoding="async" width="1201" height="1554">
+        <img src="../../img/writings/from-venus-to-virtual/page-09.jpg" alt="Text page on how AI art generators work, set in white on blue." loading="lazy" decoding="async" width="1201" height="1554">
+        <img src="../../img/writings/from-venus-to-virtual/page-10.jpg" alt="Getting Started: recipes, recommendations and tutorials, with a screenshot from a Midjourney tutorial." loading="lazy" decoding="async" width="1201" height="1554">
+        <img src="../../img/writings/from-venus-to-virtual/page-11.jpg" alt="Tutorial steps continued, with installation photographs of drawing robots and a screenshot from a Midjourney tutorial." loading="lazy" decoding="async" width="1201" height="1554">
+        <img src="../../img/writings/from-venus-to-virtual/page-12.jpg" alt="Ethical, Legal, &amp; Future Considerations, with a machine-produced artwork beside the watercolour painting it learned from." loading="lazy" decoding="async" width="1201" height="1554">
+        <img src="../../img/writings/from-venus-to-virtual/page-13.jpg" alt="A full-width image of Théâtre D’opéra Spatial above two columns of text." loading="lazy" decoding="async" width="1201" height="1554">
+        <img src="../../img/writings/from-venus-to-virtual/page-14.jpg" alt="Conclusion." loading="lazy" decoding="async" width="1201" height="1554">
+        <img src="../../img/writings/from-venus-to-virtual/page-15.jpg" alt="References, in white on blue." loading="lazy" decoding="async" width="1201" height="1554">
+        <img src="../../img/writings/from-venus-to-virtual/page-16.jpg" alt="Back cover: red line patterns on blue." loading="lazy" decoding="async" width="1201" height="1554">
+      </div>
+      <noscript>
+        <style>.zine-stage, .zine-controls, .zine-hint { display: none; } .zine-fallback[hidden] { display: grid !important; }</style>
+      </noscript>
+    </section>
+  </main>
+
+  <script type="module">
+    const PAGE_DIR = '../../img/writings/from-venus-to-virtual/';
+    const PAGE_ASPECT = 792 / 612; // trimmed US Letter page, height ÷ width
+
+    const PAGE_ALT = [
+      'Front cover: From Venus to Virtual: Art, Technology, and the AI Renaissance, with red line patterns on blue.',
+      'Table of contents, with six numbered sections in white on blue.',
+      'Introduction: AI Art Generator Now, with an AI-generated artwork.',
+      'History of Art & Technology, a historical vignette, with photographs of the Venus of Willendorf and an illustration of Brunelleschi with a mirror.',
+      'Text page continuing the historical vignette, with an AI-generated image of a fragmented sculpture revealing a robot interior.',
+      'Definition of Art, a conceptual vignette, beside a red panel.',
+      'Text page on aura, beside a blue panel titled Aura.',
+      'Behind the AI Art Generator, a technical vignette, with the Portrait of Edmond de Belamy.',
+      'Text page on how AI art generators work, set in white on blue.',
+      'Getting Started: recipes, recommendations and tutorials, with a screenshot from a Midjourney tutorial.',
+      'Tutorial steps continued, with installation photographs of drawing robots and a screenshot from a Midjourney tutorial.',
+      'Ethical, Legal, & Future Considerations, with a machine-produced artwork beside the watercolour painting it learned from.',
+      'A full-width image of Théâtre D’opéra Spatial above two columns of text.',
+      'Conclusion.',
+      'References, in white on blue.',
+      'Back cover: red line patterns on blue.'
+    ];
+    const PAGE_TEXT = [
+      "From Venus to Virtual: Art, Technology, and the AI Renaissance\n\nAbigail Han\n\nCCT205 H5S\n\nProfessor Boucher",
+      "Table of Contents\n\n01 Introduction: AI Art Generator Now, p. 3\n\n02 History Vignette: History of Art and History, p. 4\n\n03 Concept Vignette: Definition of Art; Aura, p. 6\n\n04 Technical Vignette: AI Art Generator Now, p. 8\n\n05 Recipes, recommendations, tutorials: Getting Started; Ethical, Legal, & Future Considerations, p. 10\n\n06 Conclusion, p. 14",
+      "Introduction\n\nAI Art Generator Now\n\nThe rapid emergence of AI Art Generators, most notably platforms like Midjourney and Stable Diffusion, has captured the attention of artists, enthusiasts, and casual observers alike. These AI art generators analyze a vast collection of previously created artworks in a portfolio using artificial intelligence, machine learning algorithms, and deep neural network algorithms. Then, they create new artwork in response to user-provided prompts. From striking digital landscapes to whimsical portraits, the results can be surprisingly original and personalized, fueling excitement about\n\nWeSoftYou. (n.d.). [Image of AI-generated artwork]. In How to make your own AI art generator. https://wesoftyou.com/ai/how-to-make-your-own-ai-art-generator/\n\nnew creative possibilities. While this technology is creating hype where users can easily generate unique and personalized art pieces, some argue that it may raise questions about the originality and authenticity of the artwork produced. Are these generators really creating their own artworks, or just stealing artwork without the permission of the artists? Moreover, will these AI Art Generators take over the job positions in the creative industry? Before exploring whether AI Art Generators genuinely threaten originality or jobs in the art industry, it is worth asking:\n\nDo people truly understand the technology behind the hype?\n\nIn this zine, I want to explore the deeper connections between art and science throughout history, and the role AI Art Generators in this complicated relationship. By doing this, I wish to drag attention from the hype to what left invisible about AI Art Generators and art itself, and have a deeper understanding of machine and human interactions.",
+      "History of Art & Technology\n\nHistorical vignette\n\nOne of the earliest forms of art was the Venus of Willendorf, a female figurine dates between 24000-22000 BCE. These artefacts demonstrate how human creativity sustains and develops from thousands of years ago. Art has always been a way for humans to express their beliefs, culture, and emotions. Moving forward, the Renaissance marked a significant milestone in art with its “integration of science and art” (Sturken & Cartwright, 2018, p. 148). The idea of perspective developed in the realm of\n\nIllustration of Brunelleschi with mirror showing building, c. 1410–1415\n\nThe Venus of Willendorf Tørrissen, B. C. (2009, March 20). The Venus of Willendorf [Photograph]. Wikimedia Commons. https://commons.wikimedia.org/wiki/File:Venus_von_Willendorf_01.jpg License: CC BY-SA 4.0\n\nart, representing a shift towards a more rational and scientific approach to understanding the world. This integration of science and art during the Renaissance laid the foundation for modern art movements that continue to evolve today. From then, art and science have been intertwined for centuries, and visual technologies continue to develop until now. Photography emerged as a popular technology in the nineteenth and the twentieth century. It was not initially invented for creating artwork, but for practical and scientific usage like “documentation, measurement, and organization” (Sturken & Cartwright, 2018, p. 188). The advent of photography introduced “reproducibility” as",
+      "well as the concept of “original print” (Sturken & Cartwright, 2018, p. 191) to the art market and was therefore hardly accepted in the fine art industry. Photography’s instance demonstrates how the relationship of artmaking and machines has always been complicated throughout history. The value of an artwork is closely tied to the “direct work of the artist’s hand and eye” despite visual technologies along with related instruments had emerged and being used for thousands of years (). This\n\nOpenAI. (2025). AI-generated image of a fragmented sculpture revealing a robot interior. ChatGPT. https://chat.openai.com/\n\ntension foreshadows our current era, where AI art generators extended the long history of visual technology. More recently, AI Art Generator has emerged as an extension of these historical tensions between art and machine. Drawing on massive datasets and algorithms, AI art generators produce images that can mimic artistic styles. User provides prompts or reference im\n\nages, and the system then “paints” a new piece that closely resembles established aesthetics while still creating something unique. Similar to how photography was rejected by the traditional ideas of authenticity, AI-generated art provokes new controversies over what qualifies as art, or original art, and whether machines can truly participate in human culture. Rather than adopting a specific stance, this zine aims to remind the reader that art and technology have been intertwined from our earliest history, and that these concerns surrounding originality and authorship have always evolved with new creative media.",
+      "Definition of Art\n\nConceptual vignette\n\nThe definition of art in terms of the visual, creative category has been transforming throughout history. The ideal, forms, meanings, universal beauty, physical elements of an artwork, embodied meaning, and community spirit are all examples of how what defines art evolves over time (Chiodo, 2024). However, people still managed to frame the concept of art from three perspectives (Ch’ng, 2019):\n\nThe artist: artists have personal histo\n\nries, emotions, training, and motivations that inform their works.\n\nThe artwork itself: traditional art\n\noften embodies the artist’s vision or emotion. Significant form such as lines, colours, and composition can vary based on the artist’s experience.\n\nContext: each art piece fits into broader\n\nhistorical, institutional, and cultural narratives. From this framework, AI art generators seem to lack many decisive components of creating authentic art: they possess no consciousness, emotional drive, or personal life history. Consequently, they typically copy stylistic features from algorithmic patterns rather than creating from any subjective interpretation. Mainstream acceptance toward machines is partial and often focuses on the uniqueness or the concept rather than purely on aesthetic value. I agree with Chiodo’s (2024) argument that if an AI’s output is largely independent of human input, no true art is produced. In other words, both the process, i.e. human inputs, and the outcome matter. What really matters is still human creativity.",
+      "Aura, introduced by Walter Benjamin refers to the unique presence or distance an artwork possesses by virtue of being singular in time, space, and cultural significance. Aura is often described as a strange weave of space and time: the unique appearance of a distance, however near it may be. This means that an artwork isn’t simply a visually aesthetic object. Instead, it carries with it a historical, cultural, and emotional presence that can only be experienced through a direct, unmediated encounter. What makes an artwork “auratic” is this “enduring, timeless quality” (Sturken & Cartwright, 2018, p. 192) that surrounds it.\n\nThe aura conveys the artist’s aim, the craftsmanship, and the complex history associated with the artwork, and it represents the original setting in which it was made and first encountered.\n\nMass production allows artworks to be shared widely, simultaneously taking away their uniqueness and the lived experience associated with them. In the context of AI-generated art, these generators may further displace or reshape the aura as they lack the human touch and intentionality that traditional art possesses. Moreover, machines can doubtfully create artwork with aura, since they lack a subjective, embodied experience of creativity that infuses art with its authentic, irreplaceable presence.\n\nAURA\n\nConceptual vignette",
+      "Behind the AI Art Generator\n\nTechnical vignette\n\nPortrait of Edmond de Belamy, from La Famille de Belamy. (2018). [Digital image]. Christie’s Images Ltd.",
+      "The core of AI art generation is the powerful techniques in machine learning and neural networks. These systems are trained on massive datasets of images and text, enabling them to learn subtle patterns such as style, color palettes, and composition from a wide range of artwork. By utilizing these computational methods, AI art generators can interpret text prompts and craft images that reflect the input in visually compelling ways. Two primary model types dominate this field: Generative Adversarial Networks (GANs) and Diffusion Models. GANs consist of two competing networks: a generator that creates images and a discriminator that evaluates whether the output resembles the original art. Through repeated training, the generator refines its ability to produce increasingly lifelike and stylistically coherent images. In contrast, Diffusion Models work by gradually transforming random noise into coherent visual outputs through successive refinement steps. This process allows for a creative evolution from mess to order, giving users a flexible tool that often excels in generating diverse, imaginative artwork. Each model has its strengths: while GANs are particularly effective at producing hyper-realistic images, Diffusion Models tend to produce outputs with greater artistic flair and adaptability. Despite these technical marvels, AI art generators present several challenges and limitations. For instance, although these algorithms can mimic complex artistic styles, they fundamentally lack the human touch, that is, the subjective interpretation, personal history,\n\nand emotional nuance that infuse traditional art with its unique aura. In this sense, AI-generated images are a collage of learned patterns, and this reproducibility may dilute the originality valued in fine art. Moreover, the “black box” nature of these systems can lead to technical issues, such as unexpected artifacts or elements in the final image. Ethical and legal questions also arise, particularly regarding copyright and the potential over-reliance on existing artworks without proper attribution. While these limitations underscore critical gaps in current technology, they also highlight areas ripe for innovation. As AI models continue to evolve, improvements in model transparency, interpretability, and integration of human creative oversight may bridge the gap between mechanical reproduction and genuine artistic expression. This ongoing evolution points to a future where AI not only supplements human creativity but also inspires entirely new forms of expression— pushing the boundaries of what is considered art in an increasingly digital world.\n\nBased on content from: “Unveil the Magic: How Do AI Art Generators Work?,” Shalwa (2024) https://artsmart.ai/blog/ how-do-ai-art-generators-work/",
+      "Getting Started\n\nRecipes, recommendations, tutorials\n\nIn our earlier pages, we explored how traditional art has long been defined by elements such as originality, the artist’s personal touch, and the unique “aura” of a work. This raises important questions about whether and how AI-generated art can ever match the authenticity of human-produced art. With that context in mind, this tutorial not only walks you through the technical process of using AI art generators, but also encourages you, the reader, to reflect on the broader implications of using these technologies as tools for creative expression.\n\n1. Write a Text Prompt\n\nIn the prompt field, type what you would like to see. Begin with simple prompts like “sunset over a mountain” or “a peaceful garden”. Once\n\nScreenshot from “The ULTIMATE Beginners Guide to Midjourney in 2025,” by Future Tech Pilot (2025). Reprinted from YouTube, https://www.youtube.com/watch?v=vUj4VNXXC1c&t=168s(retrieved April 11, 2025).\n\nyou’re comfortable, gradually incorporate more detailed descriptions and stylistic commands. As you refine your inputs, experiment with more details, specific art styles, and any unique elements you envision in your artwork. This iterative process lets you observe how slight changes in your prompt can dramatically alter the generated image, ultimately leading the AI to create a piece that aligns with your creative vision.\n\n2. Generate your Art\n\nOnce you’ve set your canvas size, choose the desired image size and start experimenting with various painting techniques offered by the tool—options such as acrylic, watercolor, and other effects. You can enhance your design by mixing techniques, applying multiple concepts, and layering different effects to see what resonates best with your vision. If you’re aiming for a specific style, consider uploading a reference image to guide the system. When you’re ready, simply select “Generate” and watch as your custom settings and creative inputs come together to produce a unique piece of AI art.\n\n3. Tweak & Refine\n\nAdd more specifics to your text prompt to produce completely original AI art. Try out various",
+      "effects by experimenting with style options like as neon, 3D art, and more. For updated results, you can also change the initial prompt.\n\n4. Continue Editing\n\nTo share your creation, save your generated AI artwork using the platform’s download or save feature. Then, if you’d like to make it even more unique, consider enhancing it further with your own creative touches using image editing software. You might adjust the colors, add personal digital brushstrokes, or even combine multiple outputs until the piece truly reflects your originality and creativity before sharing it on social\n\nScreenshot from “The ULTIMATE Beginners Guide to Midjourney in 2025,” by Future Tech Pilot (2025). Reprinted from YouTube, https://www.youtube.com/watch?v=vUj4VNXXC1c&t=168s(retrieved April 11, 2025).\n\nmedia or your art portfolio. From these steps, we can see that AI art generators are inseparable from human creativity and commands. Without our thoughtful input and direction, the technology alone can merely replicate patterns, lacking the unique vision and depth that only human experience can provide. While AI art generators serve as powerful tools to enhance and expand our creative possibilities, they do not cover the need for training and aesthetic sensibility. Relying too much on algorithmic outputs could result in\n\nLeft: Kanno, S., & Yamaguchi, T. (2011). Senseless Drawing Bot [Installation]. Grand Palais, Paris, France. Right: Moura, L. (2017). Robot Art [Installation]. Grand Palais, Paris, France. Note. Adapted from “Art by Computing Machinery: Is Machine Art Acceptable in the Artworld?” by E. Ch’ng, 2019, ACM Transactions on Multimedia Computing, Communications, and Applications (TOMM), 15(2s), Article 59, p. X (https://doi.org/10.1145/3326338). Copyright 2019 by ACM.\n\ngeneric results that lack the critical insight and personal nuance that come with human-crafted art, which could hinder our own creative development. Therefore, it’s important to remember that that the real potential of AI in art is to enhance and support human creativity instead of replacing it. By using AI as a tool to jumpstart our ideas and experiment with new forms, while still engaging in the thoughtful practice of artistic training, we can push the boundaries of what is possible without losing our artistic identity.\n\nBased on content from: “Type new images into existence with the AI art generator,” Adobe (n. d. )https://www.adobe.com/ca/ products/firefly/features/ai-art-generator.html",
+      "Ethical, Legal, & Future Considerations\n\nRecipes, recommendations, tutorials\n\nWhile AI art generators open exciting new realms of creativity, it’s essential to navigate the ethical and legal landscape carefully. Responsible experimentation not only safeguards your creative integrity but also respects the broader artistic community. Here are key points to consider:\n\n1. Crediting and Transparency\n\nWhen your AI art output is heavily influenced by pre-existing artworks, be sure to credit the original sources or artists, if known. Many platforms provide built-in mechanisms for citation; use these features to maintain transparency. This practice is especially important if you plan to share your work publicly or use it commercially.\n\n2. Fair Use and Copyright\n\nBe familiar with the principles of fair use and copyright. While generating art with AI often involves a transformative process, using images or styles that closely resemble copyrighted works may lead to legal complications. If you intend to sell or widely distribute your AI-generated art, ensure that your outputs are suf\n\nLeft: machine-produced artwork (www.deepart.io) of the subject of which the style is learned from the author’s watercolour painting at right. Note. Adapted from “Art by Computing Machinery: Is Machine Art Acceptable in the Artworld?” by E. Ch’ng, 2019, ACM Transactions on Multimedia Computing, Communications, and Applications (TOMM), 15(2s), Article 59, p. X (https://doi.org/10.1145/3326338). Copyright 2019 by ACM.\n\nficiently unique or consult legal guidelines to avoid infringement.\n\n3. Maintaining Originality and Ethical Practice\n\nRelying solely on AI-generated output can risk losing the human touch—an essential component of what many consider “true art.” Strike a balance by incorporating your own creative interventions (such as manual editing or combining multiple outputs). This hybrid approach not only enhances originality but also respects the artistic contributions embedded in the training data of the AI model.\n\nFuture Trends and Human-AI Collaboration\n\nLooking ahead, the field of AI-generated",
+      "Théâtre D’opéra Spatial, a digital artwork produced by Jason Michael Allen using the AI-based generative platform Midjourney. On August 29, 2022, the image won the digital art category at the Colorado State Fair’s annual fine art competition, making it one of the first AI-generated images to receive such a distinction. Théâtre D’opéra Spatial. (n.d.). [Digital image]. In Wikipedia. Retrieved April 11, 2025, from https://en.wikipedia.org/wiki/Th%C3%A9%C3%A2tre_D%27op%C3%A9ra_Spatial\n\nart is evolving rapidly. The future likely holds deeper collaborations between human creatives and AI tools, leading to entirely new art forms. As you refine your DIY process, keep in mind that your engagement—through prompt crafting, critical journaling, and ethical oversight—ensures that technology serves as a tool for enhancing human creativity, rather than replacing it. By addressing these ethical and legal considerations, you not only protect your creative outputs but also contribute to a responsible artistic ecosystem. In doing so, you affirm that while AI may produce art through impressive technical means, the deep, nuanced\n\nprocess of creativity remains uniquely human. Enjoy the exploration, innovate boldly, and keep questioning—because the future of art is as much about our shared human insight as it is about the algorithms that create.",
+      "Conclusion\n\nThis zine traced the evolution of art from its earliest manifestations, like the Venus of Willendorf, through the Renaissance, when the integration of science and art reshaped our understanding of creativity, to the emergence of photography with its promise of reproducibility that challenged the notion of the fine art industry. The relationship between art and technology has continued to evolve with the rise of new mediums pushing boundaries and expanding possibilities for artistic expression, but it also creates controversy regarding originality and authenticity that continues today as AI art generators expand the definition of art.\n\nToday, AI art generators extend this disruption. Using machine learning techniques like GANs and Diffusion Models, they produce images by analyzing massive datasets. However, critics argue AI art lacks the “aura” of human-made work, as it emerges from algorithmic patterns rather than personal intent or emotional depth. Moreover, ethical concerns, copyright issues, and the risk of derivative outputs further complicate the debate.\n\nThe zine acknowledges AI’s potential as a collaborative tool, offering tutorials to integrate it into creative workflows. This zine wich\n\nto emphasize that the value of AI is in enhancing human creativity rather than displacing it. While the future of AI art is filled with promise, it is inseparable from human creativity. Our imagination and creativity are what really matter in creating meanings in these generated replications. Without thoughtful commands and continuous adjustments, AI art remains a mere replication of learned patterns rather than a genuine expression of artistic intent. By engaging with these tools blending the power of AI with the irreplaceable nuances of human experience, we can push the boundaries of art.",
+      "Reference\n\nArticles\n\nChiodo, S. (2024). What AI “art” can teach us about art. Journal of Aesthetics & Culture, 16(1). https://doi.org/10.1080/20004214.2024.23 95511\n\nCh’ng, E. (2019). Art by computing machinery: Is machine art acceptable in the artworld? ACM Transactions on Multimedia Computing, Communications, and Applications (TOMM), 15(2s), Article 59, 1–17. https://doi.org/10.1145/3326338\n\nSturken, M., & Cartwright, L. (2018). Practices of looking : an introduction to visual culture (Third edition.). Oxford University Press.\n\nArtSmart.ai. (2024, May 7). Unveil the magic: How do AI art generators work? https://artsmart.ai/blog/how-do-ai-art-generators-work/\n\nAdobe. (n.d.). AI art generator – Create images from text using Firefly. Adobe. https://www.adobe.com/ca/products/firefly/features/ ai-art-generator.html\n\nVideo & Images\n\nAllen, J. M. (2022). Théâtre D’opéra Spatial [AI-generated image]. Wikimedia Commons. https://commons.wikimedia.org/wiki/File:Th% C3%A9%C3%A2tre_D%E2%80%99op%C3%A9ra_Spatial.jpg\n\nFuture Tech Pilot. (2025, Jan 01). The ULTIMATE Beginners Guide to Midjourney in 2025 [Video]. YouTube. https://www.youtube.com/ watch?v=vUj4VNXXC1c\n\n[Introduction to AI Art Generator] [Image]. (2024). Wesoftyou.com. https://wesoftyou.com/ai/how-to-make-your-own-ai-art-generator/\n\nMulyadi. (2021). bubble photography [Image]. Unsplash. https://unsplash.com/photos/blue-and-brown-planet-earth-8l1YJP8v2LE\n\nObvious. (2018). Portrait of Edmond de Belamy [AI-generated print]. Christie’s Images Ltd. In Eileen Kinsella, The First AI-Generated Portrait Ever Sold at Auction Shatters Expectations, Fetching $432,500—43 Times Its Estimate. artnet. https://news. artnet.com/market/first-ever-artificial-intelligence-portrait-painting-sells-at-christies-1379902\n\nOpenAI. (2025). ChatGPT-4o [Artificial intelligence system] https://\n\nopenai.com/index/introducing-4o-image-generation/\n\nSIMON LEE. (2021). a sculpture of a person with a wire wrapped around it [Image]. Unsplash. https://unsplash.com/photos/a-sculpture-of-a-person-with-a-wire-wrapped-around-it-IEgvy4o3byM\n\nTørrissen, B. C. (2020, January 13). Venus of Willendorf – All sides [Photograph]. Wikimedia Commons. https://commons.wikimedia.org/ wiki/File:Venus_of_Willendorf_-_All_sides.jpg\n\n[Unknown Artist]. (ca. 1410–1415). [Illustration of Brunelleschi using a mirror to demonstrate linear perspective] [Illustration]. In future form finding lab, Inverted Perspective. Future Form Finding Lab. http:// www.futureformfinding.com/inverted-perspective/?ckattempt=1",
+      ""
+    ];
+
+    const pages = PAGE_ALT.map((alt, index) => ({
+      src: `${PAGE_DIR}page-${String(index + 1).padStart(2, '0')}.jpg`,
+      alt,
+      text: PAGE_TEXT[index] || ''
+    }));
+
+    const reader = document.getElementById('zine-reader');
+    const book = document.getElementById('zine-book');
+    const status = document.getElementById('zine-status');
+    const counter = document.getElementById('zine-counter');
+    const prevButton = document.getElementById('zine-prev');
+    const nextButton = document.getElementById('zine-next');
+    const pad = (value) => String(value).padStart(2, '0');
+
+    function updateControls(detail) {
+      const visible = detail.visiblePages;
+      if (!visible || !visible.length) return;
+      const first = visible[0] + 1;
+      const last = visible[visible.length - 1] + 1;
+      counter.textContent = `${first === last ? pad(first) : `${pad(first)}–${pad(last)}`} / ${pad(detail.pageCount)}`;
+      prevButton.disabled = first <= 1;
+      nextButton.disabled = last >= detail.pageCount;
+    }
+
+    function showFallback() {
+      const list = document.getElementById('zine-fallback');
+      list.hidden = false;
+      reader.classList.add('is-fallback');
+    }
+
+    try {
+      const { LeafThrough } = await import('leafthrough');
+      const magazine = new LeafThrough(book, {
+        pages,
+        pageAspect: PAGE_ASPECT,
+        layout: 'auto',
+        loop: false,
+        preload: 4,
+        label: 'From Venus to Virtual, zine',
+        // Local file previews cannot upload images to WebGL; show flat pages there.
+        plain: window.location.protocol === 'file:',
+        onReady: () => {
+          status.hidden = true;
+          updateControls(magazine);
+        },
+        onPageChange: updateControls,
+        onError: (error, page) => console.warn('Zine page failed to load', page, error)
+      });
+      prevButton.addEventListener('click', () => magazine.prev());
+      nextButton.addEventListener('click', () => magazine.next());
+      updateControls(magazine);
+    } catch (error) {
+      console.warn('Zine reader unavailable, showing flat pages', error);
+      status.hidden = true;
+      showFallback();
+    }
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../js/script.js?v=11"></script>
+
+</body>
+</html>
