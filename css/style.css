@@ -1123,6 +1123,146 @@ p.caption.small.text-muted {
   font-size: 0.65rem;
 }
 
+/* ---- Chat-bubble Demo Button (Prove It, Picasso!) ----
+   Mirrors the demo's title-menu buttons: Fredoka, ink outline,
+   speech-bubble tail and a pink paper-plane send chip.
+   The font only downloads on pages that use this button. */
+
+@font-face {
+  font-family: "Fredoka";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/fredoka/v17/X7nP4b87HvSqjb_WIi2yDCRwoQ_k7367_B-i2yQag0-mac3OFiX8EemK.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.picasso-btn {
+  --bubble-fill: #fffdfe;
+  --bubble-chip: #ff9cc4;
+  --bubble-ink: #3a2347;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  height: 3.4rem;
+  padding: 0 0.55rem 0 1.4rem;
+  border: 3px solid var(--bubble-ink);
+  border-radius: 18px 18px 5px 18px;
+  background: var(--bubble-fill);
+  color: var(--bubble-ink);
+  font-family: "Fredoka", "area-normal", sans-serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  filter: drop-shadow(4px 4px 0 var(--bubble-ink));
+  transition: background-color 0.12s ease;
+}
+
+.picasso-btn:hover,
+.picasso-btn:focus-visible {
+  --bubble-fill: #ff5a7a;
+  --bubble-chip: #fffdfe;
+  color: var(--bubble-ink);
+  text-decoration: none;
+}
+
+.picasso-btn:hover {
+  animation: picasso-btn-hop 0.8s ease-in-out infinite;
+}
+
+.picasso-btn:focus-visible {
+  outline: 3px solid #2d7cff;
+  outline-offset: 6px;
+}
+
+.picasso-btn-text {
+  display: inline-flex;
+  align-items: center;
+}
+
+.picasso-btn-caret {
+  display: inline-block;
+  width: 3px;
+  height: 1.15rem;
+  margin-left: 4px;
+  border-radius: 2px;
+  background: currentColor;
+  vertical-align: middle;
+  animation: picasso-btn-blink 1.05s steps(1) infinite;
+}
+
+.picasso-btn-send {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 2.3rem;
+  height: 2.3rem;
+  border: 2.5px solid var(--bubble-ink);
+  border-radius: 50%;
+  background: var(--bubble-chip);
+  transition: background-color 0.12s ease;
+}
+
+.picasso-btn-send svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  overflow: visible;
+}
+
+.picasso-btn-send path {
+  fill: #fffdfe;
+  stroke: var(--bubble-ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.picasso-btn-tail {
+  position: absolute;
+  right: -17px;
+  bottom: -3px;
+  width: 23px;
+  height: 23px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.picasso-btn-tail .tail-fill {
+  fill: var(--bubble-fill);
+  transition: fill 0.12s ease;
+}
+
+.picasso-btn-tail .tail-line {
+  fill: none;
+  stroke: var(--bubble-ink);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+@keyframes picasso-btn-blink {
+  50% { opacity: 0; }
+}
+
+@keyframes picasso-btn-hop {
+  0%, 100% { translate: 0 0; }
+  28% { translate: 0 -8px; }
+  52% { translate: 0 0; }
+  66% { translate: 0 -3px; }
+  80% { translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picasso-btn:hover,
+  .picasso-btn-caret {
+    animation: none;
+  }
+}
+
 /* ---- Pattern Card Grid (Subscription Trap research) ---- */
 
 .pattern-figure {
